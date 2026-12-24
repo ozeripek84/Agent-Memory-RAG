@@ -1,0 +1,42 @@
+[project]
+name = "agent-memory-rag"
+version = "0.1.0"
+description = "Long-term memory for an assistant: plain search over old conversations against a memory that extracts, dates, replaces and forgets."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.25",
+    "fastembed>=0.10",
+    "httpx>=0.28",
+    "openai>=3.76",
+    "python-dotenv>=1.1",
+    "qdrant-client>=1.21",
+]
+
+[project.urls]
+Repository = "https://github.com/ozeripek84/Agent-Memory-RAG"
+
+[project.scripts]
+agent-memory = "agent_memory.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=9", "ruff>=0.17"]
+mem0 = ["mem0ai==2.2.1"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_memory"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["evals"]

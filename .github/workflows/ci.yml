@@ -1,0 +1,25 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: No data, model or key is tracked
+        run: |
+          ! git ls-files | grep -E '^(data|\.cache)/|\.(onnx|gguf|bin|sqlite|db|parquet)$|(^|/)\.env$'
+          test -z "$(git ls-files -z | xargs -0 du -k | awk '$1 > 1024')"
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q
