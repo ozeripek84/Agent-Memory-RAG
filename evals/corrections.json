@@ -1,6 +1,9 @@
 {
  "rule": "Decided before the totals were known: all different answers are read without the name of the arrangement, by an AI assistant, and compared with the expected answer. Only clear mistakes of the grading code are listed.",
  "verdicts": {
+  "07741c45": {
+   "Under the bed and in a shoe rack.": "wrong"
+  },
   "0bc8ad93": {
    "With dad": "right",
    "with dad": "right",
@@ -18,7 +21,8 @@
    "Less water per tablespoon.": "right",
    "Less water.": "right",
    "less": "right",
-   "less water": "right"
+   "less water": "right",
+   "Less water": "right"
   },
   "6222b6eb": {
    "6S": "right"
@@ -30,7 +34,8 @@
    "28 days": "right"
   },
   "89941a94": {
-   "Yes": "right"
+   "Yes": "right",
+   "Yes, the user has other bikes.": "right"
   },
   "9bbe84a2": {
    "Level 150": "wrong"
@@ -43,11 +48,15 @@
   "c6853660": {
    "Increased": "right",
    "increase": "right",
-   "increased": "right"
+   "increased": "right",
+   "Increase": "right"
   },
   "c8090214": {
    "1 week": "right",
    "One week": "right"
+  },
+  "ce6d2d27": {
+   "Thursday or Friday": "wrong"
   },
   "e831120c": {
    "Two weeks for MCU, one and a half weeks for Star Wars.": "right",
@@ -67,7 +76,8 @@
   },
   "gpt4_4edbafa2": {
    "2023-06-03": "right",
-   "June 3": "right"
+   "June 3": "right",
+   "June 3, 2023": "right"
   },
   "gpt4_68e94288": {
    "#PlankChallenge": "right",
@@ -83,6 +93,9 @@
   "gpt4_d31cdae3": {
    "American Southwest": "right",
    "Southwest trip": "right"
+  },
+  "gpt4_e414231f": {
+   "Mountain bike and road bike": "wrong"
   },
   "gpt4_fa19884d": {
    "Bluegrass band": "right",

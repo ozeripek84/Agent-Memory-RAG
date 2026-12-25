@@ -23,6 +23,8 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest -q
+      - name: The numbers in the README come from the result files
+        run: uv run python evals/render_readme.py --check
 
   # The same tests against a server, which can refuse a search that names no user.
   server:

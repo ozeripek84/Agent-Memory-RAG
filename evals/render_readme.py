@@ -169,7 +169,7 @@ def writing(results: dict) -> str:
                 f"{facts / talks:.1f}",
                 f"{sum(r['write'][name]['answer kept'] for r in once)} of {len(once)}",
                 percent(100 * sum(x["with a number nobody said"] for x in w) / facts),
-                " + ".join(f"{sum(x.get(key, 0) for x in w) / talks:.0f}" for key in ("tokens_in", "tokens_out")),
+                " + ".join(f"{sum(x.get(key, 0) for x in w) / talks:,.0f}" for key in ("tokens_in", "tokens_out")),
                 f"{sum(x['seconds'] for x in w) / talks:.1f} s",
             ]
         )
@@ -254,11 +254,6 @@ def values(results: dict) -> dict:
             out[f"chance own {way}"] = rare(chance(verdicts(own, "search", "right"), verdicts(own, way, "right")))
         changed = of_kind(rows, "knowledge-update")
         out["chance changed"] = rare(chance(verdicts(changed, "search", "right"), verdicts(changed, "timed", "right")))
-        given = {i: [run for runs in r["ways"].values() for run in runs] for i, r in rows.items()}
-        every = [run for runs in given.values() for run in runs]
-        out["answers"], out["broken off"] = f"{len(every):,}", sum("error" in run for run in every)
-        out["read by hand"] = sum(len({run["answer"] for run in runs if run.get("answer")}) for runs in given.values())
-        out["verdicts changed"] = sum(run["verdict"] != run.get("by code", run["verdict"]) for run in every)
         for way in ("search", "timed"):
             first = [mean(run.get("by code", run["verdict"]) == "right" for run in r["ways"][way]) for r in asked]
             out[f"by code {way}"] = percent(share(first))
@@ -271,7 +266,7 @@ def values(results: dict) -> dict:
         reached = {way: share(complete(r, way, ROOMS[-1]) for r in said) for way in BOTH}
         out["reached"], out["room search"] = percent(reached["search"]), f"{ROOMS[-1]:,}"
         enough = smallest(said, "timed", reached["search"], ROOMS)
-        out["room timed"], out["saved"] = f"{enough:,}", ROOMS[-1] - enough
+        out["room timed"], out["saved"] = f"{enough:,}", f"{ROOMS[-1] - enough:,}"
         out["search ms"] = f"{1000 * median(w['seconds'] for w in looks if w['way'] != 'recent'):.0f}"
         out["conversations"] = f"{median(r['conversations'] for r in rows.values()):.0f}"
         out["days"] = f"{median(r['days'] for r in rows.values()):.0f}"
@@ -304,11 +299,33 @@ def values(results: dict) -> dict:
             out[f"writing {name}"] = spent * mean(r["conversations"] for r in results["search"]["rows"].values())
         # The memory finds in a smaller room what the plain search finds in the largest: that many tokens are saved.
         for name in ("model", "mem0"):
-            out[f"pays after {name}"] = f"{out[f'writing {name}'] / out['saved']:,.0f}"
+            out[f"pays after {name}"] = f"{out[f'writing {name}'] / (ROOMS[-1] - enough):,.0f}"
         for name in ("model", "mem0"):
             out[f"writing {name}"] = f"{out[f'writing {name}']:,.0f}"
         out["foreign extract"] = sum(sum(r["foreign"].values()) for r in rows)
+        asked = [r for r in results["extract"]["rows"].values() if r["kind"] != "no answer"]
+        out["small asked"], out["small conversations"] = len(asked), f"{mean(r['conversations'] for r in rows):.0f}"
+        for way in ("facts, rules", "facts, model", "mem0"):
+            out[f"small {way}"] = percent(share(verdicts(asked, way, "right")))
+            out[f"chance small {way}"] = rare(chance(verdicts(asked, "search", "right"), verdicts(asked, way, "right")))
+        for name in WRITERS:
+            out[f"talk seconds {name}"] = f"{sum(r['write'][name]['seconds'] for r in rows) / talks:.0f}"
+    if "answers" in results and "extract" in results:
+        out |= check(results)
     return out
+
+
+def check(results: dict) -> dict:
+    """How much was read by hand, and what it changed."""
+    asked = [r for name in ("answers", "extract") for r in results[name]["rows"].values()]
+    given = [[run for runs in r["ways"].values() for run in runs] for r in asked]
+    every = [run for runs in given for run in runs]
+    return {
+        "answers": f"{len(every):,}",
+        "broken off": sum("error" in run for run in every),
+        "read by hand": sum(len({run["answer"] for run in runs if run.get("answer")}) for runs in given),
+        "verdicts changed": sum(run["verdict"] != run.get("by code", run["verdict"]) for run in every),
+    }
 
 
 def render(template: str, results: dict) -> str:

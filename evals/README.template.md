@@ -94,18 +94,41 @@ still said somewhere.
 
 {{table:cost}}
 
-Writing down one user's whole history takes {{value:write seconds}} seconds without a model, one search
+Writing down one user's whole history with rules takes {{value:write seconds}} seconds without a model, one search
 {{value:search ms}} ms.
+
+Rules are not the only way to write facts. Three ways were compared on {{value:small asked}} questions with an answer,
+with histories of only about {{value:small conversations}} conversations, because Mem0 needs minutes for each one on
+these machines:
 
 {{table:writing}}
 
 {{table:small}}
 
-COST_TEXT
+No difference in this table is larger than luck (Mem0 against plain search {{value:chance small mem0}}, facts by the
+model {{value:chance small facts, model}}). Mem0 kept the answer most often and took by far the longest. With so few
+questions a real difference could stay hidden.
+
+**When does a memory pay for itself?** With the same room it does not: in total the answers are not better. It pays only
+if the room is made smaller. The facts reach in {{value:room timed}} tokens what plain search reaches in
+{{value:room search}}, which saves {{value:saved}} tokens per question. Facts written by rules cost no tokens, so they
+pay from the first question. If the model writes the facts of one user, that takes {{value:writing model}} tokens and is
+earned back after about {{value:pays after model}} questions; with Mem0 it is {{value:writing mem0}} tokens and
+{{value:pays after mem0}} questions. This is a calculation in favour of the memory: it uses the rules' facts for the
+smaller room, and the answers were only measured with 2,000 tokens.
 
 ## When to use which
 
-WHICH
+| Your case | Use | Because here |
+| --- | --- | --- |
+| Questions about what the assistant said | search in the messages | facts of the user hold none of it |
+| Values that change, enough room for text | search in the messages, with dates | as good as the memory ({{value:chance changed}}) |
+| Answers put together from several conversations, or about time | facts with dates | ahead in both, though not beyond luck in either alone |
+| Little room or a price per token | facts by rules | {{value:room timed}} tokens reach what {{value:room search}} do |
+| People may ask to be forgotten | facts or messages, with a source on every record | what repeats the message has to go too |
+| A model or Mem0 as the writer | only after measuring it on your own data | no better answers here, {{value:talk seconds model}} and {{value:talk seconds mem0}} seconds per conversation |
+
+Start with plain search and dates. Add facts when the text no longer fits, and keep the messages next to them.
 
 ## Run it
 
@@ -168,7 +191,9 @@ uv run python evals/answers.py --set test --name my_model
 
 ## Decisions, and what did not work
 
-- **Rules instead of a model write the facts by default.** EXTRACT_TEXT
+- **Rules instead of a model write the facts by default.** With facts by the model {{value:small facts, model}} of the answers were
+  right, with facts by rules {{value:small facts, rules}}, and the rules need neither tokens nor a graphics card. The
+  difference is not beyond luck. The rules only understand English.
 - **The first wording was too careful.** Told to answer only what the notes say word for word, the small models said "I do
   not know" with the answer in front of them. Four wordings were tried with two models on 53 separate questions:
 
@@ -178,12 +203,16 @@ uv run python evals/answers.py --set test --name my_model
 - **The limit for "this is about the same thing"** was set on the separate questions too
   ([dev_limits.json](evals/results/dev_limits.json)). A lower limit catches more changes and starts to close facts that
   are still true.
+- **The first count of "found" was too kind to the facts.** It only asked whether something from the right conversation
+  was in the context, and gave the facts 55% on questions about the assistant's words, of which they answered none. It
+  was replaced after the first results by the stricter one above.
 - **Graphiti was left out**: it needs a graph database server, and this project runs without Docker. Mem0 is measured.
 - **Mem0 needed two changes to be compared fairly.** Its open-source version has no field for the date of an old message,
   so the date is given in its prompt; and it cannot switch off the thinking of a local model, so that is done from
   outside.
 - **Mem0 keeps what was deleted.** Its history file still held the text of {{value:mem0 kept}} of
-  {{value:mem0 deleted}} facts deleted with its own command. The search no longer found them. Whoever uses it for "forget
+  {{value:mem0 deleted}} facts deleted with its own command. Its search still returned {{value:mem0 found}} of the texts, most likely because
+  another conversation had led to the same fact. Whoever uses it for "forget
   this" has to clean that file as well.
 
 ## Limits
@@ -202,7 +231,7 @@ uv run python evals/answers.py --set test --name my_model
   about taste and with long answers, and is sometimes wrong. So an AI assistant, not a person, read
   all {{value:read by hand}} different answers without seeing which arrangement gave them, and corrected clear mistakes
   ([corrections.json](evals/corrections.json)). That changed {{value:verdicts changed}} of {{value:answers}} verdicts and
-  raised all arrangements about equally: plain search from {{value:by code search}} to {{value:right search}}, the memory
+  raised the main arrangements about equally: plain search from {{value:by code search}} to {{value:right search}}, the memory
   with dates from {{value:by code timed}} to {{value:right timed}}.
 - {{value:broken off}} answers broke off because the model did not stop writing. They count as wrong, or as invented when
   there was no answer to find.
