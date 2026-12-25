@@ -13,6 +13,7 @@ from search import FIRST, ROOMS, SHOWING
 from summary import KINDS, chance, complete, load, of_kind, runs, share, smallest, verdicts
 
 from agent_memory.arrange import WAYS
+from agent_memory.store import SAME_TOPIC
 
 TEMPLATE, README = HERE / "README.template.md", HERE.parent / "README.md"
 ROOM = 2000
@@ -255,6 +256,10 @@ def values(results: dict) -> dict:
         out["conversations"] = f"{median(r['conversations'] for r in rows.values()):.0f}"
         out["days"] = f"{median(r['days'] for r in rows.values()):.0f}"
         out["write seconds"] = f"{mean(r['write']['seconds'] for r in rows.values()):.0f}"
+        changed = [r for r in of_kind(rows, "knowledge-update") if "new_place" in r["ways"][0]]
+        facts = SHOWING.index("facts")
+        out["changed"] = len(changed)
+        out["closed"] = sum(not r["ways"][facts]["rooms"][str(ROOM)]["old_unmarked"] for r in changed)
         forgot = [r for r in rows.values() if "forgotten" in r]
         out["forgotten"] = len(forgot)
         out["forgotten sources"] = sum(
@@ -265,6 +270,9 @@ def values(results: dict) -> dict:
         )
         for name in ("forgotten", "forgotten_everywhere"):
             out[f"{name} messages"] = f"{mean(r[name]['removed']['messages'] for r in forgot):.1f}"
+    if "limits" in results:
+        tried = results["limits"]["same_topic"][str(SAME_TOPIC)]
+        out["dev changed"], out["dev closed"] = tried["updates"], tried["old value closed"]
     if "extract" in results:
         rows = results["extract"]["rows"].values()
         out["mem0 deleted"], out["mem0 kept"], out["mem0 found"] = (
@@ -298,7 +306,7 @@ def render(template: str, results: dict) -> str:
 
 def main() -> None:
     results = {name: load(f"test_{name}") for name in ("answers", "search", "extract")}
-    results["wordings"] = load("dev_wordings")
+    results |= {"wordings": load("dev_wordings"), "limits": load("dev_limits")}
     text = render(TEMPLATE.read_text("utf-8"), results)
     if "--check" not in sys.argv:
         README.write_text(text, "utf-8")

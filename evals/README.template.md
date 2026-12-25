@@ -19,7 +19,67 @@ flowchart LR
 
 ## Results
 
-RESULTS
+190 questions from LongMemEval, chosen before anything was measured, each asked by a different user with about
+{{value:conversations}} earlier conversations. Every arrangement gets the same model (`{{value:model}}`), the same
+instructions and the same room: 2,000 tokens of notes.
+
+{{table:answers}}
+
+ANSWERS_TEXT
+
+{{table:kinds}}
+
+**The wording matters as much as the memory.** WORDING_TEXT
+
+{{table:wording}}
+
+### What the model gets to read
+
+Measured without a model, on all 190 questions. Facts take less room than messages, so more of them fit:
+
+{{table:rooms}}
+
+{{table:found}}
+
+What the assistant itself had said is missing from the facts, because only sentences of the user become facts. That is
+the price of the small memory, and the reason why the messages are kept too.
+
+### When something has changed
+
+{{table:changes}}
+
+The plain search always shows the old value next to the new one. The rules that mark a fact as replaced found
+{{value:dev closed}} of {{value:dev changed}} changes on the questions they were built with, and only {{value:closed}} of
+{{value:changed}} on these. They miss a change without a number ("Sweet Baby
+Ray's" became "Kansas City Masterpiece") and a change that is worded very differently. With shuffled dates the advantage
+shrinks, as it should: the program really uses the dates.
+
+### Whose memory it is, and forgetting
+
+In {{value:searches}} searches in a collection with {{value:users}} users, {{value:foreign}} records of somebody else came
+back. After a memory was emptied, {{value:emptied}} records were left. After forgetting the messages with the answer,
+{{value:forgotten sources}} records made from them were found in any arrangement.
+
+That is not the whole story, because people repeat themselves and the assistant repeats them:
+
+{{table:forgetting}}
+
+So the program also removes what repeats a forgotten message. This is a trade: per request it deletes
+{{value:forgotten_everywhere messages}} messages instead of {{value:forgotten messages}}, and in a few cases the thing is
+still said somewhere.
+
+### What it costs
+
+{{table:cost}}
+
+Writing down one user's whole history takes {{value:write seconds}} seconds without a model, one search
+{{value:search ms}} ms.
+
+{{table:writing}}
+
+{{table:small}}
+
+COST_TEXT
 
 ## When to use which
 
@@ -86,7 +146,23 @@ uv run python evals/answers.py --set test --name my_model
 
 ## Decisions, and what did not work
 
-DECISIONS
+- **Rules instead of a model write the facts by default.** EXTRACT_TEXT
+- **The first wording was too careful.** Told to answer only what the notes say word for word, the small models said "I do
+  not know" with the answer in front of them. Four wordings were tried with two models on 53 separate questions:
+
+{{table:tuning}}
+
+  No arrangement wins with every wording, so the test uses two: the best one, and the one that suits the plain search.
+- **The limit for "this is about the same thing"** was set on the separate questions too
+  ([dev_limits.json](evals/results/dev_limits.json)). A lower limit catches more changes and starts to close facts that
+  are still true.
+- **Graphiti was left out**: it needs a graph database server, and this project runs without Docker. Mem0 is measured.
+- **Mem0 needed two changes to be compared fairly.** Its open-source version has no field for the date of an old message,
+  so the date is given in its prompt; and it cannot switch off the thinking of a local model, so that is done from
+  outside.
+- **Mem0 keeps what was deleted.** Its history file still held the text of {{value:mem0 kept}} of
+  {{value:mem0 deleted}} facts deleted with its own command. The search no longer found them. Whoever uses it for "forget
+  this" has to clean that file as well.
 
 ## Limits
 
@@ -98,7 +174,12 @@ DECISIONS
 - Forgetting finds a repetition by similar wording together with a shared name or number. Something said again in
   completely different words can stay.
 - If a fact was marked as no longer true and the newer fact is then forgotten, the older one stays marked.
-LIMITS
+- To forget a message can also take a newer one on the same topic along: "500 followers" and "600 followers" repeat each
+  other for the program. It deletes too much rather than too little.
+- Answers are graded by code: the same number, or most of the words of the expected answer. That leaves out questions
+  about taste and with long answers, and is sometimes wrong. GRADE_TEXT
+- The earlier values of the questions about changes were marked by an AI assistant
+  ([old_values.json](evals/old_values.json)), before the first run on the test questions.
 
 ## Data, licences and reading
 
