@@ -119,6 +119,8 @@ def main() -> None:
     for q in asked:
         rows[q.id] = {
             "kind": kind(q),
+            "conversations": len(q.history),
+            "days": (q.at - q.history[0].at).days,
             "evidence": len(q.evidence),
             "messages": len(evidence(q)),
             "write": write(memory, q.id, q),

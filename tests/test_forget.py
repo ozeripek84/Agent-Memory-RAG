@@ -67,8 +67,8 @@ def test_facts_of_a_model_are_read_again_without_the_message(tmp_path, memory):
 
 def test_answers_files_and_the_log(memory, tmp_path):
     fill(memory)
-    said = {"evidence": "the Larkhill clinic", "known": True, "answer": "Larkhill"}
-    unknown = {"evidence": "", "known": False, "answer": ""}
+    said = {"steps": "the Larkhill clinic", "answer": "Larkhill"}
+    unknown = {"steps": "", "answer": "Unknown."}
     model = FakeModel(said, said, unknown)
     assistant = Assistant(memory, model, tmp_path / "assistant")
     assert assistant.ask("anna", QUESTION, AT).text == "Larkhill"

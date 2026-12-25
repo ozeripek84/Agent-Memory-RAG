@@ -3,7 +3,8 @@
     uv run python evals/answers.py --set dev --slice 1/4 --runs 3
 
 Every arrangement gets the same model, the same instructions and the same room for text. Two more rows are a control:
-the facts with their dates shuffled.
+the facts with their dates shuffled. The wording of the instructions changed the order of the arrangements on the dev
+questions. So everything is asked once more in the wording with which the plain search was best there.
 """
 
 import argparse
@@ -12,22 +13,23 @@ from dataclasses import replace
 
 from common import chosen, kind, quick, save
 from grade import gradable, grade
+from prompts import WORDINGS
 from search import shuffled
 
 from agent_memory import config, models
-from agent_memory.answer import ask
+from agent_memory.answer import WORDING, ask
 from agent_memory.arrange import WAYS, notes
 from agent_memory.store import Memory
 
 HEAT = 0.3  # with 0 every run would give the same answer and hide how much of a result is luck
 
 
-def answers(model, found: list, way: str, q, runs: int) -> list[dict]:
+def answers(model, found: list, way: str, q, runs: int, wording=WORDING) -> list[dict]:
     rows = []
     for seed in range(1, runs + 1):
         began = time.perf_counter()
         try:
-            said = ask(model, found, way, q.text, q.at, seed=seed, temperature=HEAT)
+            said = ask(model, found, way, q.text, q.at, wording, seed=seed, temperature=HEAT)
         except models.ModelError as error:  # an answer that broke off is a wrong answer, not a missing one
             rows.append({"verdict": "wrong" if q.answerable else "invented", "error": str(error)})
             continue
@@ -57,7 +59,9 @@ def main() -> None:
             memory.remember(q.id, conversation)
         row = {"kind": kind(q), "question": q.text, "expected": q.answer, "ways": {}}
         for way in WAYS:
-            row["ways"][way] = answers(model, notes(memory, q.id, q.text, q.at, way), way, q, args.runs)
+            found = notes(memory, q.id, q.text, q.at, way)
+            row["ways"][way] = answers(model, found, way, q, args.runs)
+            row["ways"][f"{way}, quote"] = answers(model, found, way, q, 1, WORDINGS["quote"])
         if kind(q) in ("knowledge-update", "temporal-reasoning"):
             other, user = shuffled(q), f"{q.id}~shuffled"
             for conversation in other.history:

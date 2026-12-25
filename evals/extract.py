@@ -90,7 +90,7 @@ class Mem0:
         chat = self.library.llm.client.chat
 
         def counted(**options):
-            reply = chat(**options)
+            reply = chat(**options, think=False)  # as for all other answers here; the library has no setting for it
             self.cost["tokens_in"] += reply.prompt_eval_count or 0
             self.cost["tokens_out"] += reply.eval_count or 0
             self.cost["calls"] += 1

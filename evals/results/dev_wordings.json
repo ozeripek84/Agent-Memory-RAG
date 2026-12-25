@@ -1,0 +1,166 @@
+{
+ "what": "Right, wrong, not known and invented answers to the 53 dev questions, by model, arrangement and wording (evals/prompts.py)",
+ "runs": {
+  "granite4.1:3b": 51700908700,
+  "qwen3.5:4b": 51700913394
+ },
+ "models": {
+  "granite4.1:3b": {
+   "strict": {
+    "search": {
+     "not known": 27,
+     "right": 18,
+     "wrong": 8
+    },
+    "facts": {
+     "invented": 3,
+     "not known": 20,
+     "right": 18,
+     "wrong": 12
+    },
+    "timed": {
+     "invented": 3,
+     "not known": 16,
+     "right": 18,
+     "wrong": 16
+    }
+   },
+   "quote": {
+    "search": {
+     "not known": 14,
+     "right": 28,
+     "wrong": 11
+    },
+    "facts": {
+     "invented": 1,
+     "not known": 15,
+     "right": 28,
+     "wrong": 9
+    },
+    "timed": {
+     "invented": 2,
+     "not known": 15,
+     "right": 24,
+     "wrong": 12
+    }
+   },
+   "steps": {
+    "search": {
+     "not known": 8,
+     "right": 29,
+     "wrong": 16
+    },
+    "facts": {
+     "invented": 3,
+     "not known": 14,
+     "right": 25,
+     "wrong": 11
+    },
+    "timed": {
+     "invented": 4,
+     "not known": 12,
+     "right": 23,
+     "wrong": 14
+    }
+   },
+   "steps, then doubt": {
+    "search": {
+     "invented": 6,
+     "not known": 5,
+     "right": 25,
+     "wrong": 17
+    },
+    "facts": {
+     "invented": 3,
+     "not known": 5,
+     "right": 32,
+     "wrong": 13
+    },
+    "timed": {
+     "invented": 5,
+     "not known": 9,
+     "right": 21,
+     "wrong": 18
+    }
+   }
+  },
+  "qwen3.5:4b": {
+   "strict": {
+    "search": {
+     "not known": 20,
+     "right": 24,
+     "wrong": 9
+    },
+    "facts": {
+     "not known": 27,
+     "right": 23,
+     "wrong": 3
+    },
+    "timed": {
+     "not known": 23,
+     "right": 24,
+     "wrong": 6
+    }
+   },
+   "quote": {
+    "search": {
+     "not known": 3,
+     "right": 38,
+     "wrong": 12
+    },
+    "facts": {
+     "invented": 3,
+     "not known": 10,
+     "right": 29,
+     "wrong": 11
+    },
+    "timed": {
+     "invented": 4,
+     "not known": 8,
+     "right": 28,
+     "wrong": 13
+    }
+   },
+   "steps": {
+    "search": {
+     "invented": 2,
+     "not known": 4,
+     "right": 34,
+     "wrong": 13
+    },
+    "facts": {
+     "invented": 1,
+     "not known": 6,
+     "right": 35,
+     "wrong": 11
+    },
+    "timed": {
+     "invented": 4,
+     "not known": 11,
+     "right": 31,
+     "wrong": 7
+    }
+   },
+   "steps, then doubt": {
+    "search": {
+     "invented": 3,
+     "not known": 2,
+     "right": 38,
+     "wrong": 10
+    },
+    "facts": {
+     "invented": 3,
+     "not known": 8,
+     "right": 32,
+     "wrong": 10
+    },
+    "timed": {
+     "invented": 4,
+     "not known": 7,
+     "right": 30,
+     "wrong": 12
+    }
+   }
+  }
+ }
+}

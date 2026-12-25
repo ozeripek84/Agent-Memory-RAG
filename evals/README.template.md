@@ -90,7 +90,7 @@ DECISIONS
 
 ## Limits
 
-- The conversations are invented, in English, and cover {{search.months}} per user. Real ones are messier.
+- The conversations are invented, in English, and cover about {{value:months}} months per user. Real ones are messier.
 - **Not measured:** the longest histories of the data set (its M part, 2.7 GB), stronger models, real users, and the
   paid versions of memory products. Their published scores come from other models and other judges, so they are not
   repeated here.

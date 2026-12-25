@@ -11,19 +11,25 @@ from pathlib import Path
 from .arrange import notes, text
 from .store import Memory, Note
 
-SYSTEM = """You are the assistant of one user. The notes are from earlier conversations with this user, each with the
-date it was said. Answer the question from the notes only.
-- If notes contradict each other, the later one is right.
-- evidence: the words of the notes that answer the question, or an empty text.
-- known: false if the notes do not say it. Something similar about another person, place or thing does not count.
-- answer: as short as possible, only what was asked for."""
+SYSTEM = "You are the assistant of one user and remember earlier conversations with this user through notes."
+RULES = (
+    "The notes above are from earlier conversations with the user, each with the date it was said. "
+    'In the question, "I" is the user. If notes contradict each other, the later one is right.'
+)
 
-FORM = {
-    "type": "object",
-    "properties": {"evidence": {"type": "string"}, "known": {"type": "boolean"}, "answer": {"type": "string"}},
-    "required": ["evidence", "known", "answer"],
-    "additionalProperties": False,
-}
+
+def form(*fields: str) -> dict:
+    texts = {name: {"type": "string"} for name in fields}
+    return {"type": "object", "properties": texts, "required": list(fields), "additionalProperties": False}
+
+
+# What stands after the notes, and the fields of the answer. Chosen on the dev questions, see evals/prompts.py.
+WORDING = (
+    f"{RULES}\nsteps: first copy the notes that matter, with their dates; then count, add up or compare the dates "
+    "if the question asks for it. At most five short sentences.\n"
+    'answer: the result in a few words. Only if no note is about this, write "unknown".',
+    form("steps", "answer"),
+)
 UNKNOWN = "I do not know: you have not told me."
 
 
@@ -37,12 +43,13 @@ class Answer:
     kept: bool = False  # it was answered before
 
 
-def ask(model, found: list[Note], way: str, question: str, at: datetime, **options) -> Answer:
+def ask(model, found: list[Note], way: str, question: str, at: datetime, wording=WORDING, **options) -> Answer:
     past = text(found, way, at) or "(there are no notes)"
+    task, fields = wording
     said, tokens_in, tokens_out = model.ask(
-        SYSTEM, f"Notes:\n{past}\n\nToday is {at:%Y-%m-%d (%A)}.\nQuestion: {question}", FORM, **options
+        SYSTEM, f"Notes:\n{past}\n\n{task}\n\nToday is {at:%Y-%m-%d (%A)}.\nQuestion: {question}", fields, **options
     )
-    known = said["known"] and bool(said["answer"].strip())
+    known = said.get("known", True) and said["answer"].strip(" .").lower() not in ("", "unknown")
     return Answer(known, said["answer"].strip() if known else UNKNOWN, found, tokens_in, tokens_out)
 
 
