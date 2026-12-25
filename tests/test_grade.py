@@ -66,3 +66,5 @@ def test_a_note_that_says_the_answer():
     assert not says("I have 500 followers on Instagram.", followers) and not says("I paid $600 for a lamp.", followers)
     moved = asked("Where did Rachel move to?", "the suburbs")
     assert says("Rachel moved back to the suburbs again.", moved) and not says("Rachel moved to Chicago.", moved)
+    long = "You could plan your followers. " * 12 + "1. Instagram has 600 filters. 2. Ask your followers."
+    assert not says(long, followers) and says(long + " You reached 600 followers on Instagram!", followers)

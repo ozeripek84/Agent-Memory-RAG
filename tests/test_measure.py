@@ -27,7 +27,8 @@ def example() -> Question:
     )
 
 
-def test_evidence_places_and_the_replaced_value(memory):
+def test_evidence_places_and_the_replaced_value(memory, monkeypatch):
+    monkeypatch.setitem(search.OLD, "q", ["500 followers"])
     q = example()
     cost = search.write(memory, "q", q)
     assert cost["replaced"] == 1 and search.evidence(q) == {"q/0-c/0", "q/1-c/0"}

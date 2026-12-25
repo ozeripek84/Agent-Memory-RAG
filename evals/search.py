@@ -8,11 +8,12 @@ forgotten, memory emptied, and records of other users counted.
 """
 
 import argparse
+import json
 import random
 import time
 from dataclasses import replace
 
-from common import chosen, kind, quick, save
+from common import HERE, chosen, kind, quick, save
 from grade import says
 
 from agent_memory import config
@@ -22,21 +23,34 @@ from agent_memory.store import Memory, Note, tokens
 
 ROOMS = (250, 500, 1000, 2000, 4000)
 FIRST = (1, 3, 5, 10, 20)
+OLD = {
+    i: v for part in ("dev", "test") for i, v in json.loads((HERE / "old_values.json").read_text("utf-8"))[part].items()
+}
 SHOWING = [way for way in WAYS if way != "none"]
 
 
-def evidence(q: Question, conversations: list[str] | None = None) -> set[str]:
+def evidence(q: Question) -> set[str]:
     """The messages that the authors of the data marked as holding the answer."""
-    wanted = q.evidence if conversations is None else conversations
-    return {m.id for c in q.history if c.id in wanted for m in c.messages if m.evidence}
+    return {m.id for c in q.history if c.id in q.evidence for m in c.messages if m.evidence}
 
 
 def conversations(notes: list[Note]) -> list[str]:
     return [n.sources[0].rpartition("/")[0] for n in notes]
 
 
-def place(notes: list[Note], messages: set[str]) -> int | None:
-    return next((i for i, n in enumerate(notes, 1) if messages & set(n.sources)), None)
+def changed(q: Question) -> dict | None:
+    """For a question about something that changed: does a note say the new value, does it say the old one?"""
+    old = OLD.get(q.id)
+    if not old:
+        return None
+    return {
+        "new": lambda n: conversations([n])[0] == q.evidence[-1] and says(n.text, q),
+        "old": lambda n: conversations([n])[0] in q.evidence[:-1] and any(value in n.text for value in old),
+    }
+
+
+def place(notes: list[Note], wanted) -> int | None:
+    return next((i for i, n in enumerate(notes, 1) if wanted(n)), None)
 
 
 def look(memory: Memory, user: str, q: Question, way: str) -> dict:
@@ -46,10 +60,9 @@ def look(memory: Memory, user: str, q: Question, way: str) -> dict:
     wanted, heard = set(q.evidence), evidence(q)
     seen = conversations(found)
     row["first"] = {k: len(wanted & set(seen[:k])) for k in FIRST}
-    if kind(q) == "knowledge-update":
-        row["old_place"], row["new_place"] = (
-            place(found, evidence(q, part)) for part in (q.evidence[:-1], q.evidence[-1:])
-        )
+    values = changed(q)
+    if values:
+        row["old_place"], row["new_place"] = place(found, values["old"]), place(found, values["new"])
     row["rooms"] = {}
     for room in ROOMS:
         notes = arranged(found, way, q.at, room)
@@ -59,11 +72,10 @@ def look(memory: Memory, user: str, q: Question, way: str) -> dict:
             "conversations": len(wanted & set(conversations(notes))),
             "messages": len(heard & sources),
         }
-        if kind(q) == "knowledge-update":
-            old, new = (evidence(q, part) for part in (q.evidence[:-1], q.evidence[-1:]))
-            entry["new"] = bool(new & sources)
-            entry["old"] = any(old & set(n.sources) for n in notes)
-            entry["old_unmarked"] = any(old & set(n.sources) and n.valid for n in notes)
+        if values:
+            entry["new"] = any(map(values["new"], notes))
+            entry["old"] = any(map(values["old"], notes))
+            entry["old_unmarked"] = any(n.valid for n in filter(values["old"], notes))
         row["rooms"][room] = entry
     return row
 

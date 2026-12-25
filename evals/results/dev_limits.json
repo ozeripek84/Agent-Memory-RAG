@@ -1,0 +1,81 @@
+{
+ "same_topic": {
+  "0.7": {
+   "facts": 20010,
+   "closed": 61,
+   "updates": 12,
+   "old value closed": 12,
+   "needed": 188,
+   "needed but closed": 2
+  },
+  "0.75": {
+   "facts": 20010,
+   "closed": 35,
+   "updates": 12,
+   "old value closed": 10,
+   "needed": 188,
+   "needed but closed": 0
+  },
+  "0.8": {
+   "facts": 20010,
+   "closed": 10,
+   "updates": 12,
+   "old value closed": 6,
+   "needed": 188,
+   "needed but closed": 0
+  },
+  "0.85": {
+   "facts": 20010,
+   "closed": 6,
+   "updates": 12,
+   "old value closed": 3,
+   "needed": 188,
+   "needed but closed": 0
+  },
+  "0.9": {
+   "facts": 20010,
+   "closed": 1,
+   "updates": 12,
+   "old value closed": 1,
+   "needed": 188,
+   "needed but closed": 0
+  }
+ },
+ "echo": {
+  "0.7": {
+   "questions": 5,
+   "messages forgotten": 15,
+   "the user's own": 5,
+   "still said": 25,
+   "questions where it is still said": 1
+  },
+  "0.75": {
+   "questions": 5,
+   "messages forgotten": 14,
+   "the user's own": 5,
+   "still said": 25,
+   "questions where it is still said": 1
+  },
+  "0.8": {
+   "questions": 5,
+   "messages forgotten": 12,
+   "the user's own": 5,
+   "still said": 25,
+   "questions where it is still said": 1
+  },
+  "0.85": {
+   "questions": 5,
+   "messages forgotten": 10,
+   "the user's own": 5,
+   "still said": 25,
+   "questions where it is still said": 1
+  },
+  "0.9": {
+   "questions": 5,
+   "messages forgotten": 10,
+   "the user's own": 5,
+   "still said": 25,
+   "questions where it is still said": 1
+  }
+ }
+}

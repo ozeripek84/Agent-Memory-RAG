@@ -85,7 +85,9 @@ def matches(answer: str, expected: str, question: str) -> bool:
 
 def says(text: str, q: Question) -> bool:
     """Does a note contain the expected answer? Unlike an answer it may hold other numbers, but it has to be about the
-    question: a "4" alone says nothing."""
+    question: a "4" alone says nothing. In a long text one sentence has to say it, not words from here and there."""
+    if len(text) > 300:
+        return any(says(sentence, q) for sentence in re.split(r"(?<=[.!?:])\s+|\n+", text) if len(sentence) <= 300)
     about = words(q.text)
     if len(about & words(text)) < min(2, len(about)):
         return False

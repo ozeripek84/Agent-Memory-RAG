@@ -159,12 +159,8 @@ class Memory:
         return {"messages": len(gone), "records": counts["message"], "facts": counts["fact"]}
 
     def echoes(self, user: str, said: list[Note]) -> set[str]:
-        """The messages that repeat something: similar, and with a number or a name in common."""
-        found, all_messages = set(), [r.sources[0] for r in self.records(user, kind="message")]
-        order = list(dict.fromkeys(all_messages))
-        for source in {source for r in said for source in r.sources if source in order}:
-            reply = order[order.index(source) + 1 : order.index(source) + 2]
-            found |= {r for r in reply if r.rpartition("/")[0] == source.rpartition("/")[0]}
+        """The messages that repeat something (similar, and with a number or a name in common), and the replies."""
+        found = {source for r in said for source in r.sources}
         for r in said:
             marks = values(r.text) | names(r.text)
             if r.kind == "fact" and marks:
@@ -176,7 +172,11 @@ class Memory:
                     text = hit.payload["text"]
                     if hit.score >= ECHO and marks & (values(text) | names(text)):
                         found |= set(hit.payload["sources"])
-        return found
+        # An assistant likes to repeat what it has just heard.
+        order = list(dict.fromkeys(r.sources[0] for r in self.records(user, kind="message")))
+        after = dict(zip(order, order[1:], strict=False))
+        same = {m for m in found if m in after and after[m].rpartition("/")[0] == m.rpartition("/")[0]}
+        return found | {after[m] for m in same}
 
     def read_again(self, user: str, left: list[Note]) -> None:
         known = {r.text for r in self.records(user, kind="fact")}
