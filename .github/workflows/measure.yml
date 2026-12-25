@@ -12,7 +12,7 @@ on:
         description: a model in Ollama
         default: qwen3.5:4b
       script:
-        description: search, answers, extract or tune
+        description: search, answers, extract, prompts or tune
         default: answers
       arguments:
         description: more arguments for the script
@@ -71,7 +71,7 @@ jobs:
             .cache/models
           key: histories-${{ inputs.set }}-${{ hashFiles('evals/selection.json', 'src/agent_memory/data.py') }}
           fail-on-cache-miss: true
-      - if: inputs.script == 'answers' || inputs.script == 'extract'
+      - if: contains(fromJSON('["answers", "extract", "prompts"]'), inputs.script)
         uses: ./.github/actions/model
         with:
           model: ${{ inputs.model }}
