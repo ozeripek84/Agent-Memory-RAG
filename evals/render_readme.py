@@ -33,10 +33,6 @@ def spread(values: list[float]) -> str:
     return f"{mean(values):.0f}% ({min(values):.0f}–{max(values):.0f})"
 
 
-def ways(rows: dict) -> list[str]:
-    return list(dict.fromkeys(way for row in rows.values() for way in row["ways"]))
-
-
 def answers(results: dict) -> str:
     rows = results["answers"]["rows"]
     asked, nothing = [r for r in rows.values() if r["kind"] != "no answer"], of_kind(rows, "no answer")
@@ -66,6 +62,31 @@ def kinds(results: dict) -> str:
     return table(
         head, [[WAYS[way], *(percent(share(verdicts(of_kind(rows, k), way, "right"))) for k in asked)] for way in WAYS]
     )
+
+
+def wording(results: dict) -> str:
+    """The second wording of the same question: one run, next to the three of the first."""
+    rows = results["answers"]["rows"]
+    asked, nothing = [r for r in rows.values() if r["kind"] != "no answer"], of_kind(rows, "no answer")
+    lines = []
+    for way in WAYS:
+        cells = [spread(runs(asked, way, "right")), percent(runs(asked, f"{way}, quote", "right")[0])]
+        cells.append(percent(runs(asked, f"{way}, quote", "wrong")[0]))
+        lines.append([WAYS[way], *cells, sum(r["ways"][f"{way}, quote"][0]["verdict"] == "invented" for r in nothing)])
+    head = ["Right answers", '"note the steps, then answer"', '"copy the note, then answer"', "wrong with the second"]
+    return table([*head, f"invented with the second, of {len(nothing)}"], lines)
+
+
+def tuning(results: dict) -> str:
+    """What the wording was chosen from: right answers to the dev questions."""
+    tried = results["wordings"]["models"]
+    lines = [
+        [f"{model}, {name}", *(counted[way].get("right", 0) for way in SHOWING if way in counted)]
+        for model, wordings in tried.items()
+        for name, counted in wordings.items()
+    ]
+    total = sum(next(iter(next(iter(tried.values())).values()))["search"].values())
+    return table([f"Right, of {total} dev questions", *(WAYS[w] for w in ("search", "facts", "timed"))], lines)
 
 
 def found(results: dict) -> str:
@@ -200,7 +221,10 @@ def cost(results: dict) -> str:
     return table(["Stored for one user", "records", "letters", "text and vectors"], lines)
 
 
-TABLES = {f.__name__: f for f in (answers, kinds, found, rooms, first, changes, forgetting, writing, small, cost)}
+TABLES = {
+    f.__name__: f
+    for f in (answers, kinds, wording, tuning, found, rooms, first, changes, forgetting, writing, small, cost)
+}
 
 
 def values(results: dict) -> dict:
@@ -274,6 +298,7 @@ def render(template: str, results: dict) -> str:
 
 def main() -> None:
     results = {name: load(f"test_{name}") for name in ("answers", "search", "extract")}
+    results["wordings"] = load("dev_wordings")
     text = render(TEMPLATE.read_text("utf-8"), results)
     if "--check" not in sys.argv:
         README.write_text(text, "utf-8")
