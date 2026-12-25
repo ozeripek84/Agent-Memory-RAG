@@ -23,9 +23,8 @@ from agent_memory.store import Memory, Note, tokens
 
 ROOMS = (250, 500, 1000, 2000, 4000)
 FIRST = (1, 3, 5, 10, 20)
-OLD = {
-    i: v for part in ("dev", "test") for i, v in json.loads((HERE / "old_values.json").read_text("utf-8"))[part].items()
-}
+VALUES = json.loads((HERE / "old_values.json").read_text("utf-8"))
+OLD, NEW = VALUES["dev"] | VALUES["test"], VALUES["new"]
 SHOWING = [way for way in WAYS if way != "none"]
 
 
@@ -44,7 +43,10 @@ def changed(q: Question) -> dict | None:
     if not old:
         return None
     return {
-        "new": lambda n: conversations([n])[0] == q.evidence[-1] and says(n.text, q),
+        "new": lambda n: (
+            conversations([n])[0] == q.evidence[-1]
+            and (says(n.text, q) or any(value in n.text for value in NEW.get(q.id, ())))
+        ),
         "old": lambda n: conversations([n])[0] in q.evidence[:-1] and any(value in n.text for value in old),
     }
 

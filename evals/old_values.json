@@ -1,5 +1,5 @@
 {
- "rule": "What the user had said before the value changed, read from the marked messages by an AI assistant, after the program was finished. A question is missing if the dates in the data contradict the expected answer.",
+ "rule": "What the user had said before the value changed, read from the marked messages by an AI assistant, after the program was finished. A question is missing if the dates in the data contradict the expected answer, if it asks for the earlier value or for both, or if no earlier value was ever said.",
  "dev": {
   "6aeb4375": [
    "three different ones"
@@ -36,5 +36,114 @@
    "twice a week"
   ]
  },
- "test": {}
+ "test": {
+  "07741c45": [
+   "under my bed"
+  ],
+  "b6019101": [
+   "4 MCU films"
+  ],
+  "a2f3aa27": [
+   "1250 followers"
+  ],
+  "b01defab": [
+   "put down temporarily"
+  ],
+  "0f05491a": [
+   "125 stars"
+  ],
+  "06db6396": [
+   "4 projects"
+  ],
+  "ce6d2d27": [
+   "class on Thursday"
+  ],
+  "08e075c7": [
+   "for 6 months now"
+  ],
+  "cf22b7bf": [
+   "5 pounds"
+  ],
+  "69fee5aa": [
+   "37 coins"
+  ],
+  "7e974930": [
+   "$350"
+  ],
+  "ed4ddc30": [
+   "30 dozen"
+  ],
+  "0e4e4c46": [
+   "124 points"
+  ],
+  "affe2881": [
+   "27 different species"
+  ],
+  "18bc8abd": [
+   "Sweet Baby Ray"
+  ],
+  "603deb26": [
+   "5 times now"
+  ],
+  "6a27ffc2": [
+   "20 videos"
+  ],
+  "3ba21379": [
+   "Mustang Shelby GT350R"
+  ],
+  "f9e8c073": [
+   "three sessions"
+  ],
+  "01493427": [
+   "17 new ones"
+  ],
+  "59524333": [
+   "7:00 pm"
+  ],
+  "7a87bd0c": [
+   "3 weeks"
+  ],
+  "45dc21b6": [
+   "two of them"
+  ],
+  "7401057b": [
+   "a single free night"
+  ],
+  "e61a7584": [
+   "6 months now"
+  ],
+  "72e3ee87": [
+   "episode 10"
+  ],
+  "5831f84d": [
+   "10 videos"
+  ],
+  "d7c942c3": [
+   "old paper list"
+  ],
+  "71315a70": [
+   "5-6 hours"
+  ]
+ },
+ "new": {
+  "2698e78f": [
+   "every week"
+  ],
+  "89941a93": [
+   "four bikes"
+  ],
+  "b01defab": [
+   "finished \"The Nightingale\""
+  ],
+  "69fee5aa": [
+   "added a new coin"
+  ],
+  "3ba21379": [
+   "F-150"
+  ],
+  "d7c942c3": [
+   "same grocery list app"
+  ]
+ },
+ "new_rule": "The new value in the user's words, for the questions whose expected answer (\"Yes\", or a number that the user never said) cannot be looked for in a note."
 }
