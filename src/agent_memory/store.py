@@ -19,12 +19,13 @@ from fastembed import SparseTextEmbedding, TextEmbedding
 from qdrant_client import QdrantClient, models
 
 from . import clock, config
+from .changes import names, says_something_else, values
 from .data import Conversation, Message
 from .extract import by_rules
 
 MEANING, WORDS = "BAAI/bge-small-en-v1.5", "Qdrant/bm25"
 NAME = "memory"
-SAME_TOPIC = 0.8  # chosen on the dev questions: from this similarity on, a new fact can replace an old one
+SAME_TOPIC = 0.75  # chosen on the dev questions: from this similarity on, a new fact can replace an old one
 ECHO = 0.75  # chosen on the dev questions: from here on, a text with the same number or name repeats what was said
 Match, Condition = models.MatchValue, models.FieldCondition
 
@@ -204,7 +205,7 @@ class Memory:
 
     def search(
         self, user: str, query: str, kind: str, valid: bool | None = None, window: tuple[date, date] | None = None,
-        limit: int = 40,
+        limit: int = 150,
     ) -> list[Note]:  # fmt: skip
         """By words and by meaning. A `window` of time is a preference: what happened then moves up, nothing is lost."""
         everything = of(user, kind=kind, valid=valid)
@@ -274,26 +275,3 @@ def cut(text: str, size: int) -> list[str]:
             piece = ""
         piece += ("" if not piece or piece.endswith("\n") else " ") + part
     return pieces + [piece] * bool(piece.strip())
-
-
-VALUE = re.compile(
-    r"\$?\d[\d,.:/%-]*|\b(?:" + "|".join(w for w in clock.WORDS) + r"|once|twice|every|daily|weekly|monthly)\b", re.I
-)
-NAMED = re.compile(r"(?<=[a-z,] )[A-Z][\w'&-]+")
-CHANGED = re.compile(r"\b(?:now|no longer|anymore|instead|again|switched|changed|moved|updated|just)\b", re.I)
-
-
-def values(text: str) -> set[str]:
-    return {value.lower().rstrip(".,:-") for value in VALUE.findall(text)}
-
-
-def names(text: str) -> set[str]:
-    return set(NAMED.findall(text))
-
-
-def says_something_else(new: str, old: str) -> bool:
-    """Both name a number or a frequency and they differ, or the new one says that something changed and names another
-    person, place or thing."""
-    if values(new) and values(old):
-        return not values(new) & values(old)
-    return bool(CHANGED.search(new)) and bool(names(new) | names(old)) and names(new) != names(old)

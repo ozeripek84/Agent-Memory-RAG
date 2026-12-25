@@ -28,9 +28,10 @@ from search import ROOMS, conversations  # noqa: E402
 
 from agent_memory import config, models  # noqa: E402
 from agent_memory.arrange import arranged, ranked  # noqa: E402
+from agent_memory.changes import values  # noqa: E402
 from agent_memory.data import Conversation, Question  # noqa: E402
 from agent_memory.extract import ByModel, by_rules  # noqa: E402
-from agent_memory.store import MEANING, Memory, Note, values  # noqa: E402
+from agent_memory.store import MEANING, Memory, Note  # noqa: E402
 
 SIZES = {
     "knowledge-update": 12,
@@ -108,7 +109,7 @@ class Mem0:
         return [record["memory"] for record in said["results"]]
 
     def search(self, user: str, question: str) -> list[Note]:
-        found = self.library.search(question, filters={"user_id": user}, top_k=40)["results"]
+        found = self.library.search(question, filters={"user_id": user}, top_k=150)["results"]
         return [
             Note(
                 r["id"],
