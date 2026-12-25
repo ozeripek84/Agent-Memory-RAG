@@ -19,7 +19,8 @@ SMALL = set(
         r"\w+",
         "a an the of to in on at for from by with and or is are was were be been i you my your me it its this that "
         "these those there they them he she his her their our we did do does have has had not no about around "
-        "approximately roughly total also acceptable ago since each per times time user way",
+        "approximately roughly total also acceptable ago since each per times time user way "
+        "what which who where when why how many much often",
     )
 )
 LONG = 14  # words: a longer expected answer is a list or an explanation
@@ -44,7 +45,7 @@ def number(word: str) -> float | None:
 
 
 def stem(word: str) -> str:
-    return re.sub(r"(?:ings?|ed|es|s|e)$", "", word) if len(word) > 4 else word.removesuffix("s")
+    return re.sub(r"^(\w{3,}?)(?:ings?|ed|es|s|e)$", r"\1", word)
 
 
 def numbers(text: str) -> set[float]:
@@ -80,6 +81,19 @@ def matches(answer: str, expected: str, question: str) -> bool:
     if not wanted:
         return plain(expected).strip(" .") in plain(answer)
     return len(wanted & words(answer)) / len(wanted) >= 0.5
+
+
+def says(text: str, q: Question) -> bool:
+    """Does a note contain the expected answer? Unlike an answer it may hold other numbers, but it has to be about the
+    question: a "4" alone says nothing."""
+    about = words(q.text)
+    if len(about & words(text)) < min(2, len(about)):
+        return False
+    for expected in accepted(q.answer):
+        wanted = words(expected) - about
+        if numbers(expected) <= numbers(text) and len(wanted & words(text)) >= len(wanted) / 2:
+            return True
+    return False
 
 
 def grade(q: Question, known: bool, answer: str) -> str:

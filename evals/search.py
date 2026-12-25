@@ -13,7 +13,7 @@ import time
 from dataclasses import replace
 
 from common import chosen, kind, quick, save
-from grade import accepted, matches
+from grade import says
 
 from agent_memory import config
 from agent_memory.arrange import WAYS, arranged, ranked, text
@@ -84,7 +84,7 @@ def still_said(memory: Memory, user: str, q: Question) -> dict:
         notes = arranged(ranked(memory, user, q.text, q.at, way), way, q.at, config.CONTEXT_TOKENS)
         said[way] = {
             "sources": sum(bool(evidence(q) & set(n.sources)) for n in notes),
-            "answer": sum(any(matches(n.text, one, q.text) for one in accepted(q.answer)) for n in notes),
+            "answer": sum(says(n.text, q) for n in notes),
         }
     return said
 

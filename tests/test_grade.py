@@ -1,7 +1,7 @@
 from datetime import datetime
 
 import pytest
-from grade import accepted, gradable, grade
+from grade import accepted, gradable, grade, says
 
 from agent_memory.data import Question
 
@@ -58,3 +58,11 @@ def test_what_code_cannot_grade():
     assert not gradable(asked("In which order?", " then ".join(["the concert"] * 9)))
     assert gradable(asked("How many?", "4")) and gradable(asked("How many?", "word " * 40, "q_abs"))
     assert accepted("5 days. 6 days (including the last day) is also acceptable.") == ["5 days", "6 days"]
+
+
+def test_a_note_that_says_the_answer():
+    followers = asked("How many Instagram followers do I have?", "600")
+    assert says("On May 3 I reached 600 followers on Instagram.", followers)
+    assert not says("I have 500 followers on Instagram.", followers) and not says("I paid $600 for a lamp.", followers)
+    moved = asked("Where did Rachel move to?", "the suburbs")
+    assert says("Rachel moved back to the suburbs again.", moved) and not says("Rachel moved to Chicago.", moved)
