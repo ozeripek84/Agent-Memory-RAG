@@ -61,7 +61,9 @@ class Assistant:
         self.memory, self.model, self.way = memory, model, way
         self.answers, self.log = folder / "answers.sqlite", folder / "forgotten.jsonl"
         with closing(self.open()) as db, db:
-            db.execute("CREATE TABLE IF NOT EXISTS answers (user, question, answer, PRIMARY KEY (user, question))")
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS answers (user, question, day, answer, PRIMARY KEY (user, question, day))"
+            )
 
     def open(self) -> sqlite3.Connection:
         db = sqlite3.connect(self.answers)
@@ -73,14 +75,15 @@ class Assistant:
         self.drop_answers(user)  # they may be out of date now
 
     def ask(self, user: str, question: str, at: datetime) -> Answer:
+        key = (user, question, f"{at:%Y-%m-%d}")  # "how many days ago" has another answer tomorrow
         with closing(self.open()) as db:
-            row = db.execute("SELECT answer FROM answers WHERE user = ? AND question = ?", (user, question)).fetchone()
+            row = db.execute("SELECT answer FROM answers WHERE (user, question, day) = (?, ?, ?)", key).fetchone()
         if row:
             return Answer(True, row[0], kept=True)
         answer = ask(self.model, notes(self.memory, user, question, at, self.way), self.way, question, at)
         if answer.known:
             with closing(self.open()) as db, db:
-                db.execute("INSERT OR REPLACE INTO answers VALUES (?, ?, ?)", (user, question, answer.text))
+                db.execute("INSERT OR REPLACE INTO answers VALUES (?, ?, ?, ?)", (*key, answer.text))
         return answer
 
     def drop_answers(self, user: str) -> int:

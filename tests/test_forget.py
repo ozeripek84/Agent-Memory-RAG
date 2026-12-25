@@ -65,6 +65,22 @@ def test_facts_of_a_model_are_read_again_without_the_message(tmp_path, memory):
     assert "ill" not in model.asked[1].split() and "tea" in model.asked[1]
 
 
+def test_an_answer_is_kept_for_one_day(memory, tmp_path):
+    model = FakeModel({"steps": "", "answer": "9 days ago"}, {"steps": "", "answer": "10 days ago"})
+    assistant = Assistant(memory, model, tmp_path / "assistant")
+    for day, expected in ((1, "9 days ago"), (1, "9 days ago"), (2, "10 days ago")):
+        assert assistant.ask("anna", "How long ago did I meet Emma?", datetime(2023, 6, day)).text == expected
+    assert len(model.asked) == 2
+
+
+def test_something_new_makes_kept_answers_old(memory, tmp_path):
+    model = FakeModel({"steps": "", "answer": "Oslo"}, {"steps": "", "answer": "Lima"})
+    assistant = Assistant(memory, model, tmp_path / "assistant")
+    for n, city in enumerate(("Oslo", "Lima")):
+        assistant.remember("anna", talk(f"c{n}", f"2023-05-0{n + 1}", f"I now live in {city}."))
+        assert assistant.ask("anna", "Where do I live?", AT).text == city
+
+
 def test_answers_files_and_the_log(memory, tmp_path):
     fill(memory)
     said = {"steps": "the Larkhill clinic", "answer": "Larkhill"}
@@ -74,9 +90,12 @@ def test_answers_files_and_the_log(memory, tmp_path):
     assert assistant.ask("anna", QUESTION, AT).text == "Larkhill"
     assert assistant.ask("anna", QUESTION, AT).kept and len(model.asked) == 1
     assert not assistant.ask("ben", QUESTION, AT).kept  # an answer belongs to one user
+    assert b"Larkhill" in assistant.answers.read_bytes()
+    assistant.drop_answers("ben")
     entry = assistant.forget("anna", {"a/0"})
     assert (entry["answers"], entry["facts"]) == (1, 2)
     assert not assistant.ask("anna", QUESTION, AT).known and "Larkhill" not in model.asked[2]
+    assert b"Larkhill" not in assistant.answers.read_bytes()
     assert "Larkhill" not in assistant.log.read_text() and "anna" not in assistant.log.read_text()
     assert json.loads(assistant.log.read_text())["messages"] == 3
 

@@ -45,6 +45,7 @@ def test_shuffled_dates_are_the_same_dates():
     other = search.shuffled(q)
     assert sorted(c.at for c in other.history) == [c.at for c in sorted(q.history, key=lambda c: c.at)]
     assert {c.id for c in other.history} == {c.id for c in q.history}
+    assert {c.id: c.at for c in other.history} != {c.id: c.at for c in q.history}  # and somebody else has them now
 
 
 def test_what_is_still_said_after_forgetting(memory):

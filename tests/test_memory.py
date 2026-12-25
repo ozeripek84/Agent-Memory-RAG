@@ -13,7 +13,7 @@ AT = datetime(2023, 6, 1, 12)
 def test_facts_by_rules():
     said = (
         "Can you recommend a good bank? By the way, I got pre-approved for $350,000 from Wells Fargo.",
-        "Sure!",
+        "Sure! I always tell my friends to compare a few.",  # what the assistant says about itself is no fact
         "Thanks, that helps. What is the best way to pay? Remember when I went to Dr. Smith? She moved to Chicago.",
     )
     assert by_rules(talk("c", "2023-05-01", *said)) == [
@@ -37,7 +37,7 @@ def test_nobody_reads_the_memory_of_another(memory):
 
 def test_records_of_others_do_not_change_the_order(memory):
     """The weight of a word is counted over the records of one user."""
-    memory.remember("anna", talk("a", "2023-05-01", "I have a red bike and a boat. I have a blue car and a boat."))
+    memory.remember("anna", talk("a", "2023-05-01", "I have a red bike. I have a blue boat. I have a green boat."))
     before = [n.text for n in memory.search("anna", "red boat", "fact")]
     for n in range(8):
         memory.remember(f"u{n}", talk(f"o{n}", "2023-05-01", "I have a red hat. I have a red pen. I have a red cup."))
@@ -77,6 +77,7 @@ def test_a_conversation_that_arrives_late_does_not_replace_newer_facts(memory):
 def test_different_things_are_not_replaced(memory):
     memory.remember("anna", talk("a", "2023-05-01", "I bought a lamp for $20."))
     memory.remember("anna", talk("b", "2023-05-02", "My brother runs 5 miles on Sundays."))
+    memory.remember("anna", talk("c", "2023-05-03", "On holiday near Lisbon we walked 9 miles along the coast."))
     assert all(n.valid for n in memory.records("anna", kind="fact"))
 
 
@@ -85,7 +86,7 @@ def test_time_in_the_question_counts(memory):
     memory.remember("anna", talk("b", "2023-03-02", "I planted roses in the garden today."))
     found = notes(memory, "anna", "What did I plant in the garden two weeks ago?", AT, "timed", room=30)
     assert [n.text for n in found] == ["I planted 12 tomatoes in the garden today."]
-    assert "14 days before the question" in text(found, "timed", AT)
+    assert ", 14 days before the question" in text(found, "timed", AT)
 
 
 def test_every_way_keeps_to_the_same_room(memory):
