@@ -173,7 +173,14 @@ def main() -> None:
     memory, library = quick(Memory(config.CACHE / "extract", url=config.QDRANT_URL), {}), Mem0()
     questions = few(args.set, args.slice)
     for q in questions:
-        row = {"kind": kind(q), "question": q.text, "expected": q.answer, "conversations": len(q.history), "write": {}}
+        row = {
+            "kind": kind(q),
+            "question": q.text,
+            "expected": q.answer,
+            "conversations": len(q.history),
+            "evidence": len(q.evidence),
+            "write": {},
+        }
         for name, extract in (("rules", by_rules), ("model", by_model)):
             memory.extract, user, began = extract, f"{q.id}~{name}", time.perf_counter()
             before, failed = (by_model.tokens_in, by_model.tokens_out), 0
