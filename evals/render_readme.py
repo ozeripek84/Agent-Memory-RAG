@@ -253,7 +253,7 @@ def values(results: dict) -> dict:
             out[f"room {way} 90"] = smallest(said, way, 90, ROOMS) or f"more than {ROOMS[-1]}"
         out["search ms"] = f"{1000 * median(w['seconds'] for w in looks if w['way'] != 'recent'):.0f}"
         out["conversations"] = f"{median(r['conversations'] for r in rows.values()):.0f}"
-        out["months"] = f"{median(r['days'] for r in rows.values()) / 30.4:.0f}"
+        out["days"] = f"{median(r['days'] for r in rows.values()):.0f}"
         out["write seconds"] = f"{mean(r['write']['seconds'] for r in rows.values()):.0f}"
         forgot = [r for r in rows.values() if "forgotten" in r]
         out["forgotten"] = len(forgot)
