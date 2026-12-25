@@ -40,7 +40,7 @@ SIZES = {
     "single-session-user": 4,
     "no answer": 4,
 }
-OTHERS = 8  # conversations without the answer
+OTHERS = 4  # conversations without the answer; Mem0 needs about seven minutes for one
 SAID_ONCE = ("knowledge-update", "single-session-user")  # the expected answer is something the user said
 
 
