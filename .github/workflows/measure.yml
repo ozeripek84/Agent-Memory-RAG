@@ -1,0 +1,86 @@
+name: measure
+
+# Started by hand. Every slice runs on its own machine with its own Qdrant server; the results are downloaded, joined
+# and committed.
+on:
+  workflow_dispatch:
+    inputs:
+      set:
+        description: test, or dev for trying things
+        default: test
+      model:
+        description: a model in Ollama
+        default: qwen3.5:4b
+      script:
+        description: search, answers, extract or tune
+        default: answers
+      arguments:
+        description: more arguments for the script
+        default: ""
+      slices:
+        description: how the questions are divided, as a JSON list
+        default: '["1/4", "2/4", "3/4", "4/4"]'
+
+permissions:
+  contents: read
+
+env:
+  LLM_MODEL: ${{ inputs.model }}
+  OLLAMA_CONTEXT_LENGTH: 16384
+  OLLAMA_KEEP_ALIVE: 60m
+  QDRANT_URL: http://localhost:6333
+  MEM0_TELEMETRY: "False"
+
+jobs:
+  histories:  # the big file is downloaded once, not by every slice
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - id: kept
+        uses: actions/cache@v6
+        with:
+          path: |
+            .cache/histories
+            .cache/models
+          key: histories-${{ inputs.set }}-${{ hashFiles('evals/selection.json', 'src/agent_memory/data.py') }}
+      - if: steps.kept.outputs.cache-hit != 'true'
+        run: |
+          uv sync --locked
+          uv run python evals/common.py ${{ inputs.set }}
+
+  part:
+    needs: histories
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        slice: ${{ fromJSON(inputs.slices) }}
+    services:
+      qdrant:
+        image: qdrant/qdrant:v1.21.0
+        ports: ["6333:6333"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            .cache/histories
+            .cache/models
+          key: histories-${{ inputs.set }}-${{ hashFiles('evals/selection.json', 'src/agent_memory/data.py') }}
+          fail-on-cache-miss: true
+      - if: inputs.script == 'answers' || inputs.script == 'extract'
+        uses: ./.github/actions/model
+        with:
+          model: ${{ inputs.model }}
+      - run: uv sync --locked ${{ inputs.script == 'extract' && '--group mem0' || '' }}
+      - run: >-
+          uv run python -W ignore evals/${{ inputs.script }}.py --set ${{ inputs.set }} --slice ${{ matrix.slice }}
+          ${{ inputs.arguments }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.script }}-${{ strategy.job-index }}
+          path: evals/results/*of*.json

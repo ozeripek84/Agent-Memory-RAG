@@ -14,24 +14,33 @@ WAYS = {
 }
 
 
-def notes(memory: Memory, user: str, question: str, at: datetime, way: str, room: int | None = None) -> list[Note]:
-    """What the model gets to read, in the order it reads it."""
-    room = room or config.CONTEXT_TOKENS
+def ranked(memory: Memory, user: str, question: str, at: datetime, way: str) -> list[Note]:
+    """The records this way considers, the most promising first."""
     match way:
         case "none":
             return []
         case "recent":
-            return fill(memory.records(user, kind="message")[::-1], room)[::-1]
+            return memory.records(user, kind="message")[::-1]
         case "search":
-            return fill(memory.search(user, question, "message"), room)
+            return memory.search(user, question, "message")
         case "facts":
-            return fill(memory.search(user, question, "fact", valid=True), room)
+            return memory.search(user, question, "fact", valid=True)
         case "timed":
             # What is no longer true matters for "what did I do first?", and misleads for "where do I live?".
             valid = None if clock.about_time(question) else True
-            found = memory.search(user, question, "fact", valid=valid, window=clock.period(question, at.date()))
-            return sorted(fill(found, room, at), key=lambda n: (n.at, n.id))
+            return memory.search(user, question, "fact", valid=valid, window=clock.period(question, at.date()))
     raise ValueError(f"{way!r} is not one of {', '.join(WAYS)}")
+
+
+def notes(memory: Memory, user: str, question: str, at: datetime, way: str, room: int | None = None) -> list[Note]:
+    """What the model gets to read, in the order it reads it."""
+    return arranged(ranked(memory, user, question, at, way), way, at, room or config.CONTEXT_TOKENS)
+
+
+def arranged(found: list[Note], way: str, at: datetime, room: int) -> list[Note]:
+    if way == "timed":
+        return sorted(fill(found, room, at), key=lambda n: (n.at, n.id))
+    return fill(found, room)[:: -1 if way == "recent" else 1]
 
 
 def fill(found: list[Note], room: int, at: datetime | None = None) -> list[Note]:
