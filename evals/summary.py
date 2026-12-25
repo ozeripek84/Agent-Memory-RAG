@@ -79,9 +79,9 @@ def of_kind(rows: dict, *kinds: str) -> list[dict]:
 
 
 def complete(row: dict, way: str, room: int, where: str = "ways") -> bool:
-    """Is every conversation with a part of the answer in the context?"""
+    """Is every message with a part of the answer in the context, itself or as a fact made from it?"""
     found = next(w for w in row[where] if w["way"] == way)
-    return found["rooms"][str(room)]["conversations"] == row["evidence"]
+    return found["rooms"][str(room)]["messages"] >= row["messages"]
 
 
 def smallest(rows: list[dict], way: str, goal: float, rooms: Iterable[int], count: Callable = complete) -> int | None:

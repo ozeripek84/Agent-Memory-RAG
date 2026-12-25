@@ -1,4 +1,92 @@
 {
  "rule": "Decided before the totals were known: all different answers are read without the name of the arrangement, by an AI assistant, and compared with the expected answer. Only clear mistakes of the grading code are listed.",
- "verdicts": {}
+ "verdicts": {
+  "0bc8ad93": {
+   "With dad": "right",
+   "with dad": "right",
+   "With a friend.": "wrong",
+   "Yes, with a friend.": "wrong"
+  },
+  "0e4e4c46": {
+   "132": "right"
+  },
+  "59524333": {
+   "7:00 pm": "wrong"
+  },
+  "6071bd76": {
+   "Less": "right",
+   "Less water per tablespoon.": "right",
+   "Less water.": "right",
+   "less": "right",
+   "less water": "right"
+  },
+  "6222b6eb": {
+   "6S": "right"
+  },
+  "6456829e": {
+   "5 tomatoes, 3 cucumbers": "right"
+  },
+  "7a87bd0c": {
+   "28 days": "right"
+  },
+  "89941a94": {
+   "Yes": "right"
+  },
+  "9bbe84a2": {
+   "Level 150": "wrong"
+  },
+  "b9cfe692": {
+   "Five and a half weeks": "right",
+   "Five and a half weeks.": "right",
+   "five and a half weeks": "right"
+  },
+  "c6853660": {
+   "Increased": "right",
+   "increase": "right",
+   "increased": "right"
+  },
+  "c8090214": {
+   "1 week": "right",
+   "One week": "right"
+  },
+  "e831120c": {
+   "Two weeks for MCU, one and a half weeks for Star Wars.": "right",
+   "Two weeks for MCU; one and a half weeks for Star Wars.": "right"
+  },
+  "eaca4986": {
+   "G A B C D E F": "wrong"
+  },
+  "gpt4_2f56ae70": {
+   "Apple TV+, Netflix, Hulu, Amazon Prime, Disney+": "wrong"
+  },
+  "gpt4_372c3eed_abs": {
+   "Unknown total; 10 years known.": "right"
+  },
+  "gpt4_4929293b": {
+   "Cousin had a baby.": "wrong"
+  },
+  "gpt4_4edbafa2": {
+   "2023-06-03": "right",
+   "June 3": "right"
+  },
+  "gpt4_68e94288": {
+   "#PlankChallenge": "right",
+   "The #PlankChallenge.": "right"
+  },
+  "gpt4_a56e767c": {
+   "4": "right",
+   "Four": "right"
+  },
+  "gpt4_cd90e484": {
+   "14 days": "right"
+  },
+  "gpt4_d31cdae3": {
+   "American Southwest": "right",
+   "Southwest trip": "right"
+  },
+  "gpt4_fa19884d": {
+   "Bluegrass band": "right",
+   "bluegrass band": "right"
+  }
+ }
 }

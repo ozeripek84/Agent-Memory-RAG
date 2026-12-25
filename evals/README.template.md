@@ -25,11 +25,29 @@ instructions and the same room: 2,000 tokens of notes.
 
 {{table:answers}}
 
-ANSWERS_TEXT
+**Without a memory the model knows nothing. With one, no arrangement wins.** The difference between plain search and
+the best memory of facts is no more than luck ({{value:chance search timed}}, paired permutation test; without the dates
+{{value:chance search facts}}). {{value:not graded}} of the 190 questions are missing here because code cannot grade
+them: they are about taste or have long answers.
 
 {{table:kinds}}
 
-**The wording matters as much as the memory.** WORDING_TEXT
+The total hides two opposite results. Facts hold only what the user said, so every question about the assistant's own
+words fails. On the other {{value:own}} questions the memory is ahead: {{value:own timed}} against {{value:own search}}
+({{value:chance own timed}}; without the dates {{value:own facts}}, {{value:chance own facts}}). That comparison was made
+after the totals were known, so read it as a hint, not as a proof.
+
+For something that changed later, where a memory should help most, it does not: the plain search is as good
+({{value:chance changed}}). It shows the model the old and the new value, each with its date, and the model picks the
+newer one.
+
+The dates do matter. With the dates of the conversations shuffled, right answers to the {{value:dated}} questions about
+time and changes fall from {{value:dated timed}} to {{value:dated timed shuffled}} ({{value:chance shuffled timed}}).
+
+**The wording matters as much as the memory.** The same questions were asked once more with other
+instructions. Every arrangement that finds something got worse, and the memory
+that uses the dates lost most. Whoever compares memories with one
+wording measures the wording too.
 
 {{table:wording}}
 
@@ -41,6 +59,10 @@ Measured without a model, on all 190 questions. Facts take less room than messag
 
 {{table:found}}
 
+The facts reach in {{value:room timed}} tokens what the plain search reaches in {{value:room search}}. This counts whether
+the right message was reached, not whether the fact kept what matters in it, so it flatters the facts: the model still
+did not answer better in total.
+
 What the assistant itself had said is missing from the facts, because only sentences of the user become facts. That is
 the price of the small memory, and the reason why the messages are kept too.
 
@@ -48,7 +70,7 @@ the price of the small memory, and the reason why the messages are kept too.
 
 {{table:changes}}
 
-The plain search always shows the old value next to the new one. The rules that mark a fact as replaced found
+The plain search always shows the old value next to the new one, which this model could handle (see above). The rules that mark a fact as replaced found
 {{value:dev closed}} of {{value:dev changed}} changes on the questions they were built with, and only {{value:closed}} of
 {{value:changed}} on these. They miss a change without a number ("Sweet Baby
 Ray's" became "Kansas City Masterpiece") and a change that is worded very differently. With shuffled dates the advantage
@@ -95,7 +117,7 @@ uv run agent-memory say "I now have 600 followers on Instagram."
 uv run agent-memory look "How many followers do I have?"
 ```
 
-`look` shows what a model would get to read. `ask` lets a model answer (`ollama pull MODEL` first), `facts` lists what
+`look` shows what a model would get to read. `ask` lets a model answer (`ollama pull {{value:model}}` first), `facts` lists what
 is remembered, `forget` deletes. The memory is a folder on your computer; set `QDRANT_URL` to use a Qdrant server.
 
 Measure everything again:
@@ -109,7 +131,7 @@ from GitHub's free machines, where the questions are shared out ([measure.yml](.
 
 ## Bring your own model
 
-By default everything runs on your computer with `MODEL` through Ollama. Copy `.env.example` to `.env` to use another
+By default everything runs on your computer with `{{value:model}}` through Ollama. Copy `.env.example` to `.env` to use another
 model; `.env` is not part of the repository.
 
 ```bash
@@ -124,7 +146,7 @@ LLM_PROVIDER=anthropic
 ANTHROPIC_API_KEY=...
 ```
 
-Every answer on this page was measured with `MODEL`. The other two paths are tested against stand-in servers only, so
+Every answer on this page was measured with `{{value:model}}`. The other two paths are tested against stand-in servers only, so
 how much better a stronger model does is **not measured**. This measures yours, on the same questions:
 
 ```bash
@@ -177,7 +199,16 @@ uv run python evals/answers.py --set test --name my_model
 - To forget a message can also take a newer one on the same topic along: "500 followers" and "600 followers" repeat each
   other for the program. It deletes too much rather than too little.
 - Answers are graded by code: the same number, or most of the words of the expected answer. That leaves out questions
-  about taste and with long answers, and is sometimes wrong. GRADE_TEXT
+  about taste and with long answers, and is sometimes wrong. So an AI assistant, not a person, read
+  all {{value:read by hand}} different answers without seeing which arrangement gave them, and corrected clear mistakes
+  ([corrections.json](evals/corrections.json)). That changed {{value:verdicts changed}} of {{value:answers}} verdicts and
+  raised all arrangements about equally: plain search from {{value:by code search}} to {{value:right search}}, the memory
+  with dates from {{value:by code timed}} to {{value:right timed}}.
+- {{value:broken off}} answers broke off because the model did not stop writing. They count as wrong, or as invented when
+  there was no answer to find.
+- The room of 2,000 tokens is counted with the tokenizer of the search model. For the answering model the facts were
+  longer than that, because each carries a date: it read {{value:read timed}} tokens with instructions, against
+  {{value:read search}} for the plain search. The facts had this small advantage in the answers above.
 - The earlier values of the questions about changes were marked by an AI assistant
   ([old_values.json](evals/old_values.json)), before the first run on the test questions.
 

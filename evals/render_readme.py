@@ -10,7 +10,7 @@ from statistics import mean, median
 
 from common import HERE
 from review import corrected
-from search import FIRST, ROOMS, SHOWING
+from search import ROOMS, SHOWING
 from summary import KINDS, chance, complete, load, of_kind, runs, share, smallest, verdicts
 
 from agent_memory.arrange import WAYS
@@ -29,6 +29,10 @@ def table(head: list[str], rows: list[list]) -> str:
 
 def percent(value: float) -> str:
     return "–" if value != value else f"{value:.0f}%"
+
+
+def rare(p: float) -> str:
+    return "p < 0.001" if p < 0.001 else f"p = {p:.3f}" if p < 0.1 else f"p = {p:.2f}"
 
 
 def spread(values: list[float]) -> str:
@@ -94,7 +98,7 @@ def tuning(results: dict) -> str:
 def found(results: dict) -> str:
     rows = results["search"]["rows"]
     head = [
-        f"Everything needed is in {ROOM} tokens",
+        f"The same in {ROOM:,} tokens",
         *(f"{name} ({len(of_kind(rows, kind))})" for kind, name in KINDS.items()),
     ]
     return table(
@@ -108,21 +112,14 @@ def found(results: dict) -> str:
 
 def rooms(results: dict) -> str:
     rows = of_kind(results["search"]["rows"], *SAID)
-    head = [f"Everything needed is in the context ({len(rows)} questions)", *(f"{room} tokens" for room in ROOMS)]
+    head = [
+        f"Every message that holds a part of the answer is in the context, itself or as a fact ({len(rows)} questions)",
+        *(f"{room} tokens" for room in ROOMS),
+    ]
     return table(
         head,
         [[WAYS[way], *(percent(share(complete(r, way, room) for r in rows)) for room in ROOMS)] for way in SHOWING],
     )
-
-
-def first(results: dict) -> str:
-    rows = of_kind(results["search"]["rows"], *SAID)
-    lines = []
-    for n, way in enumerate(SHOWING):
-        lines.append(
-            [WAYS[way], *(percent(share(r["ways"][n]["first"][str(k)] == r["evidence"] for r in rows)) for k in FIRST)]
-        )
-    return table(["Everything needed is in the", *("first record" if k == 1 else f"first {k}" for k in FIRST)], lines)
 
 
 def changes(results: dict) -> str:
@@ -202,7 +199,7 @@ def small(results: dict) -> str:
             f"{invented:.1f}",
         ]
         lines.append([title, *cells])
-    head = [f"{len(asked)} questions, short histories", "everything needed is in the context", "right"]
+    head = [f"{len(asked)} questions, short histories", "the right conversations are in the context", "right"]
     return table([*head, "wrong", f"invented, of {len(nothing)}"], lines)
 
 
@@ -224,8 +221,7 @@ def cost(results: dict) -> str:
 
 
 TABLES = {
-    f.__name__: f
-    for f in (answers, kinds, wording, tuning, found, rooms, first, changes, forgetting, writing, small, cost)
+    f.__name__: f for f in (answers, kinds, wording, tuning, found, rooms, changes, forgetting, writing, small, cost)
 }
 
 
@@ -237,22 +233,45 @@ def values(results: dict) -> dict:
         asked = [r for r in rows.values() if r["kind"] != "no answer"]
         for one, other in (("search", "facts"), ("search", "timed"), ("facts", "timed")):
             pair = [verdicts(asked, way, "right") for way in (one, other)]
-            out[f"chance {one} {other}"] = f"{chance(*pair):.3f}"
+            out[f"chance {one} {other}"] = rare(chance(*pair))
         dated = of_kind(rows, "temporal-reasoning", "knowledge-update")
         for way in ("facts", "timed"):
             pair = [verdicts(dated, name, "right") for name in (way, f"{way}, dates shuffled")]
             out[f"dated {way}"], out[f"dated {way} shuffled"] = (percent(share(one)) for one in pair)
-            out[f"chance shuffled {way}"] = f"{chance(*pair):.3f}"
+            out[f"chance shuffled {way}"] = rare(chance(*pair))
         out["dated"] = len(dated)
         out["model"] = results["answers"]["model"]
+        out["asked"], out["not graded"] = len(asked), len(results["search"]["rows"]) - len(rows)
+        for way in SHOWING:
+            out[f"right {way}"] = percent(share(verdicts(asked, way, "right")))
+            out[f"read {way}"] = (
+                f"{median(run['tokens_in'] for r in asked for run in r['ways'][way] if 'tokens_in' in run):,.0f}"
+            )
+        own = [r for r in asked if r["kind"] != "single-session-assistant"]
+        out["own"] = len(own)
+        for way in ("search", "facts", "timed"):
+            out[f"own {way}"] = percent(share(verdicts(own, way, "right")))
+            out[f"chance own {way}"] = rare(chance(verdicts(own, "search", "right"), verdicts(own, way, "right")))
+        changed = of_kind(rows, "knowledge-update")
+        out["chance changed"] = rare(chance(verdicts(changed, "search", "right"), verdicts(changed, "timed", "right")))
+        given = {i: [run for runs in r["ways"].values() for run in runs] for i, r in rows.items()}
+        every = [run for runs in given.values() for run in runs]
+        out["answers"], out["broken off"] = f"{len(every):,}", sum("error" in run for run in every)
+        out["read by hand"] = sum(len({run["answer"] for run in runs if run.get("answer")}) for runs in given.values())
+        out["verdicts changed"] = sum(run["verdict"] != run.get("by code", run["verdict"]) for run in every)
+        for way in ("search", "timed"):
+            first = [mean(run.get("by code", run["verdict"]) == "right" for run in r["ways"][way]) for r in asked]
+            out[f"by code {way}"] = percent(share(first))
     if "search" in results:
         rows = results["search"]["rows"]
         looks = [w for r in rows.values() for where in ("ways", "shuffled") for w in r.get(where, [])]
         out["users"], out["searches"], out["foreign"] = len(rows), len(looks), sum(w["foreign"] for w in looks)
         out["emptied"] = sum(r["emptied"] for r in rows.values())
         said = of_kind(rows, *SAID)
-        for way in BOTH:
-            out[f"room {way} 90"] = smallest(said, way, 90, ROOMS) or f"more than {ROOMS[-1]}"
+        reached = {way: share(complete(r, way, ROOMS[-1]) for r in said) for way in BOTH}
+        out["reached"], out["room search"] = percent(reached["search"]), f"{ROOMS[-1]:,}"
+        enough = smallest(said, "timed", reached["search"], ROOMS)
+        out["room timed"], out["saved"] = f"{enough:,}", ROOMS[-1] - enough
         out["search ms"] = f"{1000 * median(w['seconds'] for w in looks if w['way'] != 'recent'):.0f}"
         out["conversations"] = f"{median(r['conversations'] for r in rows.values()):.0f}"
         out["days"] = f"{median(r['days'] for r in rows.values()):.0f}"
@@ -283,12 +302,9 @@ def values(results: dict) -> dict:
         for name in ("model", "mem0"):  # tokens for writing down one user's conversations
             spent = sum(r["write"][name][key] for r in rows for key in ("tokens_in", "tokens_out")) / talks
             out[f"writing {name}"] = spent * mean(r["conversations"] for r in results["search"]["rows"].values())
-        # At the smallest room in which each finds everything for 90% of the questions, how many tokens are saved?
-        rooms = [out[f"room {way} 90"] for way in BOTH]
-        if all(isinstance(room, int) for room in rooms) and rooms[0] > rooms[1]:
-            out["saved"] = rooms[0] - rooms[1]
-            for name in ("model", "mem0"):
-                out[f"pays after {name}"] = f"{out[f'writing {name}'] / out['saved']:,.0f}"
+        # The memory finds in a smaller room what the plain search finds in the largest: that many tokens are saved.
+        for name in ("model", "mem0"):
+            out[f"pays after {name}"] = f"{out[f'writing {name}'] / out['saved']:,.0f}"
         for name in ("model", "mem0"):
             out[f"writing {name}"] = f"{out[f'writing {name}']:,.0f}"
         out["foreign extract"] = sum(sum(r["foreign"].values()) for r in rows)
