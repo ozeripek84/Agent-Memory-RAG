@@ -3,6 +3,7 @@
 from datetime import datetime
 
 import extract
+import review
 import search
 from conftest import talk
 
@@ -65,3 +66,13 @@ def test_numbers_that_nobody_said():
 def test_the_small_histories_keep_the_evidence():
     q = example()
     assert {c.id for c in extract.small(q).history} >= set(q.evidence)
+
+
+def test_a_correction_holds_for_every_arrangement(tmp_path, monkeypatch):
+    monkeypatch.setattr(review, "FILE", tmp_path / "corrections.json")
+    review.FILE.write_text('{"verdicts": {"q": {"Increased": "right"}}}')
+    runs = {way: [{"verdict": "wrong", "answer": "Increased"}] for way in ("search", "facts")}
+    other = [{"verdict": "wrong", "answer": "Decreased"}, {"verdict": "wrong", "error": "too long"}]
+    ways = review.corrected({"rows": {"q": {"ways": runs | {"timed": other}}}})["rows"]["q"]["ways"]
+    assert [run["verdict"] for runs in ways.values() for run in runs] == ["right", "right", "wrong", "wrong"]
+    assert ways["search"][0]["by code"] == "wrong"

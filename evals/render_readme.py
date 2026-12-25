@@ -9,6 +9,7 @@ import sys
 from statistics import mean, median
 
 from common import HERE
+from review import corrected
 from search import FIRST, ROOMS, SHOWING
 from summary import KINDS, chance, complete, load, of_kind, runs, share, smallest, verdicts
 
@@ -306,6 +307,8 @@ def render(template: str, results: dict) -> str:
 
 def main() -> None:
     results = {name: load(f"test_{name}") for name in ("answers", "search", "extract")}
+    for name in ("answers", "extract"):
+        results[name] = corrected(results[name])
     results |= {"wordings": load("dev_wordings"), "limits": load("dev_limits")}
     text = render(TEMPLATE.read_text("utf-8"), results)
     if "--check" not in sys.argv:
