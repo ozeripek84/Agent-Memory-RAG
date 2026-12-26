@@ -7,6 +7,16 @@ that, or whether a memory that extracts, dates and replaces facts is worth what 
 *Independent portfolio work with a published data set of invented conversations; nothing here is a system or data of an
 employer.*
 
+## Purpose
+
+This project is for whoever builds an assistant that meets the same person again and has to decide what it should keep: all
+old messages, or a notebook of facts. It measures both on the same questions, also where a memory should shine: when
+something has changed, when users must be kept apart, and when something has to be forgotten.
+
+**Step by step:** [walkthrough.ipynb](walkthrough.ipynb) is a lesson. It shows the memory at work on an invented example,
+counts every result below again from the saved answers, and looks at when a memory helps and when it does not. GitHub shows
+it with all its outputs; `uv run --group notebook jupyter lab walkthrough.ipynb` opens it on your machine.
+
 ```mermaid
 flowchart LR
     C[Conversation] --> M["Messages<br/>as they were said"] --> D[("Qdrant<br/>words + meaning<br/>one filter per user")]
