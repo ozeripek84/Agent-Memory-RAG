@@ -19,6 +19,8 @@ flowchart LR
 
 ## Results
 
+**The model is small, on purpose.** Every arrangement was measured with `qwen3.5:4b`, a small free model that runs on an ordinary computer. I expect a stronger model to get more answers right, but that was not measured, and it may help plain search as much as the facts. It would not repair the main weakness: the facts hold only what the user said, so nothing is there to answer from when the question is about the assistant's own words.
+
 190 questions from LongMemEval, chosen before anything was measured, each asked by a different user with about
 47 earlier conversations. Every arrangement gets the same model (`qwen3.5:4b`), the same
 instructions and the same room: 2,000 tokens of notes.
