@@ -4,6 +4,7 @@
 `--check` fails when README.md does not match the result files.
 """
 
+import json
 import re
 import sys
 from statistics import mean, median
@@ -20,6 +21,7 @@ TEMPLATE, README = HERE / "README.template.md", HERE.parent / "README.md"
 ROOM = 2000
 SAID = ("single-session-user", "multi-session", "temporal-reasoning", "knowledge-update")  # answers the user gave
 BOTH = ("search", "timed")
+PARTS = 6  # of the search measurement, each with its own server: Actions run 51717516951, slices 1/6 to 6/6
 
 
 def table(head: list[str], rows: list[list]) -> str:
@@ -261,6 +263,9 @@ def values(results: dict) -> dict:
         rows = results["search"]["rows"]
         looks = [w for r in rows.values() for where in ("ways", "shuffled") for w in r.get(where, [])]
         out["users"], out["searches"], out["foreign"] = len(rows), len(looks), sum(w["foreign"] for w in looks)
+        out["listed"] = sum(w["way"] == "recent" for w in looks)
+        ids = json.loads((HERE / "selection.json").read_text("utf-8"))["test"]
+        out["collections"], out["users together"] = PARTS, max(len(ids[n::PARTS]) for n in range(PARTS))
         out["emptied"] = sum(r["emptied"] for r in rows.values())
         said = of_kind(rows, *SAID)
         reached = {way: share(complete(r, way, ROOMS[-1]) for r in said) for way in BOTH}

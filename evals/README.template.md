@@ -80,8 +80,10 @@ shrinks, as it should: the program really uses the dates.
 
 ### Whose memory it is, and forgetting
 
-In {{value:searches}} searches in a collection with {{value:users}} users, {{value:foreign}} records of somebody else came
-back. After a memory was emptied, {{value:emptied}} records were left. After forgetting the messages with the answer,
+In {{value:searches}} searches, {{value:foreign}} records of somebody else came back. ({{value:listed}} of these searches
+only list the latest messages; they pass the same filter.) The {{value:users}} users were never all in one collection: the
+measurement ran in {{value:collections}} parts, each with a collection of its own, so at most {{value:users together}} users
+shared one. After a memory was emptied, {{value:emptied}} records were left. After forgetting the messages with the answer,
 {{value:forgotten sources}} records made from them were found in any arrangement.
 
 That is not the whole story, because people repeat themselves and the assistant repeats them:
@@ -224,6 +226,8 @@ uv run python evals/answers.py --set test --name my_model
 - **Not measured:** the longest histories of the data set (its M part, 2.7 GB), stronger models, real users, and the
   paid versions of memory products. Their published scores come from other models and other judges, so they are not
   repeated here.
+- Users were kept apart with at most {{value:users together}} of them in one collection. All {{value:users}} in a single
+  collection were not measured.
 - Forgetting finds a repetition by similar wording together with a shared name or number. Something said again in
   completely different words can stay.
 - If a fact was marked as no longer true and the newer fact is then forgotten, the older one stays marked.

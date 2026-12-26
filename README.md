@@ -115,8 +115,10 @@ shrinks, as it should: the program really uses the dates.
 
 ### Whose memory it is, and forgetting
 
-In 1080 searches in a collection with 190 users, 0 records of somebody else came
-back. After a memory was emptied, 0 records were left. After forgetting the messages with the answer,
+In 1080 searches, 0 records of somebody else came back. (270 of these searches
+only list the latest messages; they pass the same filter.) The 190 users were never all in one collection: the
+measurement ran in 6 parts, each with a collection of its own, so at most 32 users
+shared one. After a memory was emptied, 0 records were left. After forgetting the messages with the answer,
 0 records made from them were found in any arrangement.
 
 That is not the whole story, because people repeat themselves and the assistant repeats them:
@@ -286,6 +288,8 @@ uv run python evals/answers.py --set test --name my_model
 - **Not measured:** the longest histories of the data set (its M part, 2.7 GB), stronger models, real users, and the
   paid versions of memory products. Their published scores come from other models and other judges, so they are not
   repeated here.
+- Users were kept apart with at most 32 of them in one collection. All 190 in a single
+  collection were not measured.
 - Forgetting finds a repetition by similar wording together with a shared name or number. Something said again in
   completely different words can stay.
 - If a fact was marked as no longer true and the newer fact is then forgotten, the older one stays marked.
